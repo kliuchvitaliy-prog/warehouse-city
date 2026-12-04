@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Склад-сити</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600&family=Barlow+Condensed:wght@600;700&display=swap">
+<style>
+:root{--bg:#e6eaed;--panel:#fff;--ink:#1c2430;--mute:#5d6b7a;--line:#d0d7dd;--acc:#d9480f;--ok:#2b8a3e;--bad:#c92a2a;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#161b21;--panel:#212932;--ink:#e8ecf0;--mute:#9aa7b4;--line:#33404c;--acc:#ff8a4c;--ok:#5fc274;--bad:#ff7b7b;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#161b21;--panel:#212932;--ink:#e8ecf0;--mute:#9aa7b4;--line:#33404c;--acc:#ff8a4c;--ok:#5fc274;--bad:#ff7b7b;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 Barlow,"Segoe UI",Arial,sans-serif}
+main{max-width:720px;margin:0 auto;padding:12px}
+h1,.num{font-family:"Barlow Condensed","Arial Narrow",Arial,sans-serif;font-weight:700;margin:0}
+h1{font-size:24px}
+.top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:10px;margin-bottom:8px}
+.stats{display:flex;flex-wrap:wrap;gap:6px 16px}
+.stats small{font-size:15px}
+h1 small{display:block;font:400 13px/1.2 Barlow,"Segoe UI",Arial,sans-serif;color:var(--mute);margin-top:2px}
+.stats div{display:flex;flex-direction:column}
+.stats .num{font-size:24px;line-height:1}
+.sub{color:var(--mute);font-size:13px}
+canvas{position:sticky;top:env(safe-area-inset-top,0px);z-index:10;width:100%;display:block;background:var(--panel);border:1px solid var(--line);border-radius:8px;touch-action:manipulation}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px;margin-top:10px}
+.bar{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+button{font:inherit;font-size:14px;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:6px;padding:6px 10px;min-height:34px;cursor:pointer}
+button:hover:not(:disabled){border-color:var(--acc)}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+button.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.log{font-size:14px;max-height:130px;overflow:auto}
+#help{margin-right:auto;align-self:center}
+#help summary{list-style:none;cursor:pointer;border:1px solid var(--line);background:var(--panel);border-radius:6px;padding:6px 10px;font-size:14px;font-weight:600;min-height:34px;display:flex;align-items:center}
+#help summary::-webkit-details-marker{display:none}
+#help .hp{position:fixed;left:12px;right:12px;top:72px;max-width:640px;margin:0 auto;max-height:72vh;overflow:auto;z-index:20;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px;box-shadow:0 8px 24px rgba(0,0,0,.3)}
+#help ul{max-height:none}
+.tabr .mnp{display:none}.tabm .rbp{display:none}
+.goal{margin:0 0 8px;font-size:15px}.hint{border-color:var(--acc);font-size:15px;padding:10px 12px;margin:0 0 10px}.hint:empty{display:none}
+#md{position:fixed;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;z-index:50;padding:16px}#md[hidden]{display:none}
+.mc{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px;max-width:420px;width:100%}
+.mc b{font-family:"Barlow Condensed","Arial Narrow",Arial,sans-serif;font-size:26px;display:block;margin-bottom:6px}
+.mc p{margin:0 0 14px;font-size:16px}
+.mc button{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600;padding:10px 18px}
+button.ib{border-radius:50%;padding:4px 10px;font-weight:700;color:var(--mute)}
+.tip{font-size:14px;border-left:3px solid var(--acc);padding:6px 10px;margin:8px 0 0;background:var(--bg)}
+.log p{margin:0;padding:4px 0;border-top:1px solid var(--line)}
+.log p:first-child{border-top:0}
+.pos{color:var(--ok)}.neg{color:var(--bad)}.warn{color:var(--acc)}
+summary{cursor:pointer;font-weight:600}
+details ul{margin:8px 0 0;padding-left:18px;font-size:14px;max-height:45vh;overflow:auto}
+details li{margin:3px 0}
+.stk{display:flex;height:10px;border-radius:5px;overflow:hidden;margin:6px 0}
+.stk i{display:block}
+/*r*/.L,.R{display:contents}
+#help{margin-right:6px}#lang{margin-right:auto;align-self:center}
+@media (min-width:900px){
+main{max-width:1280px;display:grid;grid-template-columns:minmax(0,1.45fr) minmax(320px,1fr);column-gap:14px;align-items:start;padding:16px 20px}
+.top,.goal{grid-column:1/-1}
+.L{display:block;position:sticky;top:10px}
+.R{display:block}
+.R>.card:first-child{margin-top:0}
+canvas{position:static}
+.log{max-height:170px}
+h1{font-size:30px}
+}
+@media (min-width:900px) and (max-height:620px){.L{position:static}}
+@media (orientation:landscape) and (max-height:520px){canvas{position:static}}
+@media (min-width:1500px){body{font-size:17px}main{max-width:1440px}}
+</style>
+</head>
+<body>
+<main>
+<div class="top"><h1>Склад-сити<small>Почувствуй себя складским магнатом</small></h1><div class="stats" id="st"></div></div>
+<p class="goal">Выбирай клеточку, строй склад, старайся обработать как можно больше заказов, развивайся.</p><section class="L"><div class="card hint" id="hint"></div>
+<canvas id="cv"></canvas>
+<p class="sub">Цвет домов показывает спрос: от зелёного (мало) до оранжевого (много). Он меняется каждый день.</p>
+<div class="bar"><button id="pp"></button><button data-s="1" class="sp">×1</button><button data-s="3" class="sp">×3</button><button id="rs">Заново</button><button id="lang">EN</button></div></section><section class="R">
+<details id="help"><summary>Справка</summary><div class="hp"><div class="bar"><button class="tb on" data-t="r">Правила</button><button class="tb" data-t="u">Улучшения</button></div><ul id="t-r"><li>Цель уровня: капитал (касса плюс цена складов при продаже) должен дорасти до нужной суммы (на первом €25 000). Ниже −€1 500 это банкротство.</li><li>Достиг цели: новый уровень с большей целью. Уровень 2: появляются конкуренты (фиолетовые склады), они забирают заказы у своих районов и открываются всё новые: за клетку для нового склада конкурента идут торги на 3 дня, ставки закрытые: называешь одну сумму и платишь именно её, если она выше скрытой ставки конкурента. Если ты сам хочешь выгодную клетку, на неё тоже может нацелиться конкурент, и тогда начнутся торги. На паузе можно только смотреть, действовать нельзя. Уровень 3: карта расширяется новым рынком, а клиенты начинают оставлять отзывы (репутация влияет на спрос). Уровень 5: банк (кредит 1,5% в день, депозит 0,3% в день); цель считается как капитал минус долг. При переходе игра ставится на паузу.</li><li>Склад не привязан к сектору: заказ с любой клетки едет на ближайший по клеткам склад (дороги только разделяют секторы на карте). Если на складе очередь, часть заказов уходит на другой.</li><li>Мощность склада зависит от людей, техники и от того, как устроен процесс внутри.</li><li>Доход €7 с заказа минус доставка (€0,5 за клетку расстояния). Зарплата €60 в день на человека, аренда зависит от близости к центру.</li><li>Не успел за день: заказы копятся в очереди. Выше 1,5 дневной мощности они теряются со штрафом €1,5 за заказ.</li><li>События меняют спрос и расходы: распродажа в районе, пробки, нехватка рабочих, новый квартал.</li><li>Нажми на свой склад ещё раз (или кнопку «Войти внутрь»), чтобы увидеть, что происходит внутри.</li><li>Внутри склада видно, на что уходит время людей. Улучшения стоят денег и дают эффект только там, где есть что улучшать, так что что именно мешает, решаешь сам. Склад можно продать за часть стоимости.</li><li>Склад конкурента можно попытаться купить: предложи цену, он может согласиться, ответить встречной ценой или отказать. Улучшения можно откатить, получив 50% цены.</li><li>С уровня 3 клиенты оставляют отзывы: «привезли не то», «опоздали», «коробка помята». Чем больше жалоб, тем ниже репутация (от 0,8 до 1,25), а она умножает спрос. Причины жалоб нужно найти внутри склада.</li><li>Прогресс сохраняется автоматически в этом браузере. «Заново» стирает его.</li></ul><ul id="t-u" hidden><li>Люди: €60 в день на человека, каждый даёт около 30 заказов в день по сборке (до 8 на склад).</li><li>Техника (тележки, конвейер), 3 уровня за €600, €1200, €2000: каждый уровень даёт +35% к скорости людей, они быстрее ходят с грузом.</li><li>Переставить стеллажи (€500): ходовой товар становится ближе к упаковке, путь короче, комплектация быстрее.</li><li>Перепланировать проходы (€700): проходы становятся шире. Когда на складе работают 3 человека и больше, они мешают друг другу в узких проходах: скорость падает (на полосе внутри склада это «затор») и часть коробок мнётся. Перепланировка это убирает. Если людей меньше 3, эффекта нет.</li><li>Стол упаковки (€400, до 4): каждый стол упаковывает до 55 заказов в день. Склад не может отгрузить больше, чем упаковали.</li><li>Сканеры (€500): меньше ошибок при сборке, доля возвратов падает с 6% до 1% заказов (каждый возврат стоит €10).</li><li>Откат улучшения возвращает 50% цены. Продажа склада: 60% стоимости стройки плюс 50% вложенного в улучшения.</li></ul></div></details>
+<div class="card" id="pn"></div>
+<div class="card" id="db"></div>
+<div class="card" id="bk"></div>
+<div class="card" id="au" style="display:none"></div>
+<div class="card"><div class="log" id="lg"></div></div>
+</section></main>
+<div id="md" hidden><div class="mc"><b id="mt"></b><p id="mx"></p><button id="mo">Понятно</button></div></div>
+<script>const LANG=(()=>{try{const s=localStorage.getItem('warehouse-city-lang');if(s==='en'||s==='ru')return s}catch(e){}return 'ru'})();
+const EN={" (±15%, точнее не известно). Минимальная ставка ": " (±15%, exact value unknown). Minimum bid ", " (ещё не подана)": " (not placed yet)", " (подана: ": " (placed: ", " Вчера жалобы клиентов: не то ": " Yesterday's customer complaints: wrong item ", " Цель: ": " Goal: ", " заказов": " orders", " заказов/день, приходит около ": " orders/day, incoming about ", " заказов/день. Аренда ": " orders/day. Rent ", " заказов</p>": " orders</p>", " ожиданий: заказы ×": " than expected: orders ×", " под 0,3% в день (": " at 0.3% per day (", " под 1,5% в день (": " at 1.5% per day (", "\">День ": "\">Day ", "\">Откат</button></div><div class=\"bar mnp\"><button data-a=\"": "\">Rollback</button></div><div class=\"bar mnp\"><button data-a=\"", "\">Предложить ": "\">Offer ", "\">Улучшения</button><button data-a=\"tb\" data-v=\"r\" class=\"": "\">Upgrades</button><button data-a=\"tb\" data-v=\"r\" class=\"", ") досталась конкуренту": ") went to the competitor", ") досталась конкуренту (его ставка ": ") went to the competitor (their bid ", ") за ": ") for ", ") не успевает: потеряно ": ") can't keep up: lost ", ") продан за ": ") sold for ", "). Торги идут 3 дня: ставь выше, и клетка твоя. Побеждает самая высокая ставка, платишь свою цену.": "). The auction lasts 3 days: bid higher and the tile is yours. The highest bid wins, you pay your own price.", "): конкурент предложил ": "): a competitor offered ", "): конкурент хочет открыть склад. Подай ставку, итог через 3 дня": "): a competitor wants to open a warehouse. Place a bid, result in 3 days", "): мощность ": "): capacity ", "): он забирает заказы ближайших районов": "): it takes orders from nearby districts", "): спрос ×2 на 4 дня": "): demand ×2 for 4 days", "): спрос там вырос навсегда": "): demand there has grown permanently", "): ты предложил ": "): you offered ", "): ты хочешь построить склад, но её хочет и конкурент. Подай ставку, итог через 3 дня": "): you want to build a warehouse, but a competitor wants this tile too. Place a bid, result in 3 days", ")</b> <span class=\"sub\">люди ": ")</b> <span class=\"sub\">staff ", ")</b><p class=\"sub\">Забирает заказы с клеток, которые ближе к нему, чем к твоим складам, или где у тебя очередь.</p><p class=\"sub\">Оценочная цена покупки около ": ")</b><p class=\"sub\">It takes orders from tiles that are closer to it than to your warehouses, or where you have a queue.</p><p class=\"sub\">Estimated purchase price about ", ")</b><p class=\"sub\">Закрытые ставки: называешь одну сумму и платишь именно её, если победишь. Оценка стоимости клетки: около ": ")</b><p class=\"sub\">Sealed bids: you name one amount and pay exactly that if you win. Estimated tile value: about ", ")</b><p class=\"sub\">Спрос в радиусе 2 клеток: около ": ")</b><p class=\"sub\">Demand within 2 tiles: about ", ")</button><button data-a=\"h\" data-d=\"1\">+ человек</button><button data-a=\"e\"": ")</button><button data-a=\"h\" data-d=\"1\">+ worker</button><button data-a=\"e\"", ", аренда": ", rent", ", итог дня <span class=\"": ", day result <span class=\"", ", клетка (": ", tile (", ", конкурент поставил ": ", the competitor bid ", ", мощность ": ", capacity ", ", на неё нацелился и конкурент. Итог через 3 дня": ", and a competitor is also after it. Result in 3 days", ", опоздали ": ", late ", ", очередь ": ", queue ", ", помято ": ", damaged ", ", приходит ": ", incoming ", ", пунктир цель ": ", dashed line is the goal ", ", твоя ставка ": ", your bid ", ". Депозит: ": ". Deposit: ", ". Игра на паузе.": ". The game is paused.", ". Итог через 3 дня": ". Result in 3 days", ". Место оказалось ": ". The spot turned out ", ". Осталось дней: ": ". Days left: ", ". Реальную цену он назовёт сам.</p>": ". He will name the real price himself.</p>", ". Репутация ": ". Reputation ", ".</p><p>Твоя ставка: <b>": ".</p><p>Your bid: <b>", "/день), ещё доступно ": "/day), still available ", "/день).</p><div class=\"bar\"><button data-a=\"ln\"": "/day).</p><div class=\"bar\"><button data-a=\"ln\"", "/день, <span style=\"color:#2b8a3e\">■</span> прибыль ": "/day, <span style=\"color:#2b8a3e\">■</span> profit ", "/день.": "/day.", "/день.</p><div class=\"bar\"><button data-a=\"b\"": "/day.</p><div class=\"bar\"><button data-a=\"b\"", "/день</p>": "/day</p>", ": конкурентов стало больше. Цель: ": ": more competitors. Goal: ", "</b><span class=\"sub\">день</span></div><div><b class=\"num ": "</b><span class=\"sub\">day</span></div><div><b class=\"num ", "</b><span class=\"sub\">капитал, цель ": "</b><span class=\"sub\">net worth, goal ", "</b><span class=\"sub\">касса (за день)</span></div><div><b class=\"num\">": "</b><span class=\"sub\">cash (per day)</span></div><div><b class=\"num\">", "</b><span class=\"sub\">уровень</span></div><div><b class=\"num\">": "</b><span class=\"sub\">level</span></div><div><b class=\"num\">", "</button><button data-a=\"h\" data-d=\"-1\">− человек (": "</button><button data-a=\"h\" data-d=\"-1\">− worker (", "<b>Банк</b><p class=\"sub\">Кредит: ": "<b>Bank</b><p class=\"sub\">Loan: ", "<b>Нажми на клетку.</b><p class=\"sub\">Ближе к центру дороже, но доставка короче.</p>": "<b>Click a tile.</b><p class=\"sub\">Closer to the center costs more, but delivery is shorter.</p>", "<b>Панель управления</b>": "<b>Control panel</b>", "<b>Панель управления</b><p class=\"sub\">Сводка по всем складам на одном экране: люди, нагрузка, очередь, итог дня и на что уходит время. Платная опция, разовая покупка.</p><div class=\"bar\"><button data-a=\"dash\"": "<b>Control panel</b><p class=\"sub\">A summary of all warehouses on one screen: staff, load, queue, day result and where the time goes. Paid option, one-time purchase.</p><div class=\"bar\"><button data-a=\"dash\"", "<b>Свободная клетка (": "<b>Free tile (", "<b>Склад (": "<b>Warehouse (", "<b>Склад конкурента (": "<b>Competitor warehouse (", "<b>Торги за клетку (": "<b>Auction for tile (", "<button data-a=\"of\" data-m=\"0\">Начать переговоры</button>": "<button data-a=\"of\" data-m=\"0\">Start negotiation</button>", "<div style=\"border-top:1px solid var(--line);padding:8px 0\"><b>Склад (": "<div style=\"border-top:1px solid var(--line);padding:8px 0\"><b>Warehouse (", "<p class=\"sub rbp\">Откатывать пока нечего.</p>": "<p class=\"sub rbp\">Nothing to roll back yet.</p>", "<p class=\"sub\"><span style=\"color:#d9480f\">■</span> капитал ": "<p class=\"sub\"><span style=\"color:#d9480f\">■</span> net worth ", "<p class=\"sub\">Графики появятся после второго дня.</p>": "<p class=\"sub\">Charts will appear after day two.</p>", "<p class=\"sub\">Складов пока нет.</p>": "<p class=\"sub\">No warehouses yet.</p>", "<p class=\"sub\">Ушло к конкурентам за день: ": "<p class=\"sub\">Lost to competitors today: ", "<span style=\"color:#2a5db0\">■</span> выручка ": "<span style=\"color:#2a5db0\">■</span> revenue ", ">Депозит +€2 000</button><button data-a=\"dw\"": ">Deposit +€2,000</button><button data-a=\"dw\"", ">Кредит +€2 000</button><button data-a=\"rp\"": ">Loan +€2,000</button><button data-a=\"rp\"", ">Купить €1500</button></div>": ">Buy €1500</button></div>", ">Погасить €2 000</button><button data-a=\"dp\"": ">Repay €2,000</button><button data-a=\"dp\"", ">Подать ставку</button></div>": ">Place bid</button></div>", ">Построить склад ": ">Build warehouse ", ">Принять ": ">Accept ", ">Снять €2 000</button></div>": ">Withdraw €2,000</button></div>", "«+ человек» нанимает работника: он берёт на себя часть заказов, но стоит €60 в день. Кнопки ниже покупают улучшения, «i» рядом даёт намёк, а во вкладке «Откат» можно вернуть 50% цены. Если очередь растёт, склад не успевает.": "“+ worker” hires a worker: they take over part of the orders but cost €60 a day. The buttons below buy upgrades, “i” next to them gives a hint, and the “Rollback” tab returns 50% of the price. If the queue keeps growing, the warehouse can't keep up.", "«коробка помята» ×": "“box damaged” ×", "«опоздали» ×": "“late” ×", "«привезли не то» ×": "“wrong item” ×", "Аренда": "Rent", "В одном районе спрос вырос вдвое на 4 дня. Посмотри, успевает ли твой склад обработать больше заказов.": "Demand in one district doubled for 4 days. See whether your warehouse can handle more orders.", "В этом районе спрос вырос навсегда. На карте он отмечен звёздочкой на несколько дней.": "Demand in this district has grown permanently. On the map it is marked with a star for a few days.", "Войти": "Enter", "Войти внутрь": "Go inside", "Выйти": "Exit", "Выйти на карту": "Back to map", "Дорога. Строить нельзя.": "Road. You can't build here.", "Доставка стала дороже на 60% на три дня. Прибыль с каждого заказа в эти дни меньше.": "Delivery got 60% more expensive for three days. Profit per order is lower during these days.", "Его можно попытаться купить. Нажми «Начать переговоры»: конкурент назовёт цену, а ты можешь принять её или предложить меньше. Торговаться можно до трёх раундов.": "You can try to buy it. Press “Start negotiation”: the competitor names a price and you can accept it or offer less. You can haggle for up to three rounds.", "Ждут упаковку": "Waiting for packing", "Закрытые ставки: ты называешь одну сумму, конкурент делает свою скрытую. Побеждает большая, платишь свою цену. Чем выше ставка, тем больше шанс выиграть, но тем больше ты переплачиваешь, а оценка клетки неточная. Ставку можно менять до конца торгов.": "Sealed bids: you name one amount, the competitor makes a hidden one. The higher bid wins and you pay your own price. The higher your bid, the better the chance to win, but the more you overpay, and the tile estimate is imprecise. You can change your bid until the auction ends.", "Заново": "Restart", "Зарплаты выросли на 30% на 4 дня. Расходы на людей в эти дни выше.": "Wages rose 30% for 4 days. Staff costs are higher on these days.", "Затор": "Jam", "Затор в проходе": "Aisle jam", "Играть": "Play", "Идут торги за эту клетку": "An auction for this tile is under way", "Карта выросла до 12×12. Теперь клиенты оставляют отзывы: «привезли не то», «опоздали», «коробка помята». От них зависят репутация и спрос.": "The map grew to 12×12. Now customers leave reviews: “wrong item”, “late”, “box damaged”. Reputation and demand depend on them.", "Конкурент": "Competitor", "Конкурент не хочет говорить до дня ": "The competitor won't talk until day ", "Конкурент отвечает: «Не меньше ": "The competitor replies: “Not less than ", "Конкурент отказался: «Это несерьёзно». Вернуться к разговору можно через 3 дня.": "The competitor refused: “That's not serious.” You can return to the talk in 3 days.", "Конкурент открыл склад (фиолетовый на карте). Он забирает заказы с клеток, которые ближе к нему, чем к твоим складам, и там, где у тебя очередь.": "A competitor opened a warehouse (purple on the map). It takes orders from tiles that are closer to it than to your warehouses, and where you have a queue.", "Конкурент просит ": "The competitor asks ", "Конкурент уступил: просит ": "The competitor gave way: asks ", "Конкурент хочет открыть склад у (": "A competitor wants to open a warehouse at (", "Конкурент: «Это моя последняя цена: ": "Competitor: “This is my final price: ", "Конкурентов стало больше.": "There are more competitors.", "Люди несут заказы со стеллажей на упаковку. Очередь копится слева.": "People carry orders from the racks to packing. The queue builds up on the left.", "Мощность ": "Capacity ", "На рынок пришли конкуренты (фиолетовые склады). Они забирают заказы у ближайших клеток. У них можно попытаться купить склад: нажми на фиолетовый дом.": "Competitors have entered the market (purple warehouses). They take orders from the nearest tiles. You can try to buy a warehouse from them: click a purple house.", "Нажми на любую клетку с домом (не на дорогу), потом на кнопку «Построить склад». Ближе к центру дороже, но доставка короче.": "Click any tile with a house (not a road), then press “Build warehouse”. Closer to the center costs more, but delivery is shorter.", "Не хватает денег: нужно ": "Not enough money: need ", "Нехватка рабочих": "Labor shortage", "Новый квартал": "New district", "Отгрузка": "Shipping", "Отгрузка, возвраты": "Shipping, returns", "Откатить ": "Roll back ", "Открылся банк. Кредит ускоряет рост, но 1,5% в день платишь всегда. Депозит даёт 0,3% в день. Цель считается как капитал минус долг.": "The bank is open. A loan speeds up growth, but you always pay 1.5% a day. A deposit earns 0.3% a day. The goal is counted as net worth minus debt.", "Открыть": "Open", "Откуда берутся неверные заказы? Загляни к красным коробкам у возвратов внутри склада.": "Where do wrong orders come from? Look at the red boxes by the returns area inside the warehouse.", "Панель склада": "Warehouse panel", "Пауза": "Pause", "Перепланировать проходы €700": "Redesign aisles €700", "Переставить стеллажи €500": "Rearrange racks €500", "Посмотри внутри склада: куда ходят люди за самым ходовым товаром и насколько это далеко от упаковки?": "Look inside the warehouse: where do people walk for the most popular goods, and how far is it from packing?", "Приёмка": "Receiving", "Пробки": "Traffic jams", "Продать склад ": "Sell warehouse ", "Простой": "Idle", "Проходы перепланированы": "Aisles redesigned", "Работа": "Work", "Распродажа": "Sale", "Репутация ": "Reputation ", "Сканеры есть": "Scanners installed", "Сканеры €500": "Scanners €500", "Склад (": "Warehouse (", "Склад изнутри": "Warehouse inside", "Склад конкурента": "Competitor warehouse", "Склад построен. Нажми «Играть»: дни пойдут сами, и заказы начнут приходить. Пока игра идёт, можно нанимать людей и покупать улучшения, на паузе можно только смотреть.": "The warehouse is built. Press “Play”: days will run by themselves and orders will start arriving. While the game runs you can hire people and buy upgrades; when paused you can only look.", "Собрать заказ мало, его ещё нужно упаковать. Посмотри, не стоят ли люди в ожидании.": "Picking an order is not enough, it must also be packed. See whether people are standing around waiting.", "Стеллажи": "Racks", "Стеллажи переставлены": "Racks rearranged", "Стол упаковки €400 (сейчас ": "Packing table €400 (now ", "Столов упаковки: максимум": "Packing tables: maximum", "Так выглядит склад изнутри: люди несут заказы со стеллажей на упаковку. Полоса внизу показывает, на что уходит время людей: работа, ходьба, ожидание, затор, простой. Смотри, где время теряется.": "This is what a warehouse looks like inside: people carry orders from the racks to packing. The bar below shows where people's time goes: work, walking, waiting, jam, idle. See where time is lost.", "Техника ур. ": "Equipment lvl ", "Техника: максимум": "Equipment: maximum", "Торги за клетку": "Auction for tile", "Точно заново?": "Really restart?", "Точно откатить? +": "Really roll back? +", "Точно продать? ": "Really sell? ", "УРОВЕНЬ ": "LEVEL ", "УРОВЕНЬ 2: на рынок пришли конкуренты. Цель: ": "LEVEL 2: competitors have entered the market. Goal: ", "УРОВЕНЬ 3: открыт новый рынок, карта выросла до 12×12. Теперь клиенты оставляют отзывы: от них зависят репутация и спрос. Цель: ": "LEVEL 3: a new market opens, the map grew to 12×12. Now customers leave reviews: reputation and demand depend on them. Goal: ", "Узкие места бывают не только у упаковки. Что происходит, когда в одном проходе встречаются несколько человек?": "Bottlenecks exist not only at packing. What happens when several people meet in one aisle?", "Упаковка": "Packing", "Уровень ": "Level ", "Уровень 2: конкуренты": "Level 2: competitors", "Уровень 3: новый рынок и отзывы": "Level 3: new market and reviews", "Уровень 5: банк": "Level 5: bank", "Ходьба": "Walking", "Что меняется для человека, который каждый раз несёт заказ вручную?": "What changes for a person who carries every order by hand?", "Шаг 1 из 3: нажми на любую клетку с домом (не на дорогу) и построй склад.": "Step 1 of 3: click any tile with a house (not a road) and build a warehouse.", "Шаг 1: построй склад": "Step 1: build a warehouse", "Шаг 2 из 3: нажми «Играть». Дни пойдут сами, а заказы будут идти на склад.": "Step 2 of 3: press “Play”. Days will run by themselves and orders will go to the warehouse.", "Шаг 2: запусти игру": "Step 2: start the game", "Шаг 3 из 3: следи за кассой. Если в панели склада растёт очередь, добавь людей кнопкой «+ человек».": "Step 3 of 3: watch the cash. If the queue in the warehouse panel grows, add people with the “+ worker” button.", "Эту клетку хочет и конкурент. Торги идут 3 дня: ставь выше, и клетка твоя. Платишь свою последнюю ставку.": "A competitor wants this tile too. The auction lasts 3 days: bid higher and the tile is yours. You pay your last bid.", "банкротство": "bankruptcy", "взят кредит ": "loan taken ", "жалоб нет": "no complaints", "игра загружена, пауза": "game loaded, paused", "конкурент выиграл торги у (": "competitor won the auction at (", "конкурент открыл склад у (": "competitor opened a warehouse at (", "конкурент перебил: ": "competitor outbid: ", "куплен склад конкурента (": "bought competitor warehouse (", "куплена панель управления": "control panel bought", "лучше": "better", "мягкий старт: банк списал долг. Попробуй ещё раз, это учебный период.": "soft start: the bank wrote off the debt. Try again, this is a training period.", "на депозит ": "to deposit ", "на паузе действия недоступны. Нажми «Играть»": "actions are unavailable while paused. Press “Play”", "не хватает денег на такую ставку": "not enough money for this bid", "не хватило денег на свою ставку, клетка (": "not enough money for your bid, tile (", "не хватило денег на ставку ": "not enough money for the bid ", "нехватка рабочих: зарплаты +30% на 4 дня": "labor shortage: wages +30% for 4 days", "новый жилой квартал у (": "new residential district at (", "отзывы: ": "reviews: ", "откат улучшения на складе (": "upgrade rolled back at warehouse (", "открыт склад (": "warehouse opened (", "погашено ": "repaid ", "пробки в городе: доставка дороже на 60% три дня": "traffic jams in the city: delivery 60% more expensive for three days", "проходы": "aisles", "распродажа в районе (": "sale in the district (", "сканеры": "scanners", "склад (": "warehouse (", "склада нет, заказы уходят конкурентам": "no warehouse, orders go to competitors", "снято с депозита ": "withdrawn from deposit ", "ставка подана: ": "bid placed: ", "старт: €6 000 и ни одного склада. Игра на паузе: осмотрись, построй склад и нажми «Играть».": "start: €6,000 and no warehouses. The game is paused: look around, build a warehouse and press “Play”.", "стеллажи": "racks", "стол упаковки": "packing table", "твоя ставка ": "your bid ", "технику ур. ": "equipment lvl ", "торги выиграны: склад у (": "auction won: warehouse at (", "торги за клетку (": "auction for tile (", "торги проиграны: конкурент поставил ": "auction lost: competitor bid ", "ты не подал ставку, клетка (": "you did not bid, tile (", "ушло к конкурентам: ": "lost to competitors: ", "хуже": "worse"};
+const TR=s=>LANG==='en'&&EN[s]!==undefined?EN[s]:s;
+const HELP_R="<li>Level goal: net worth (cash plus the sale value of your warehouses) must grow to the target (€25,000 on the first level). Below −€1,500 it is bankruptcy.</li><li>Reach the goal and a new level starts with a bigger target. Level 2: competitors appear (purple warehouses); they take orders from their own districts and keep opening new ones. A new competitor warehouse is decided by a 3-day auction with sealed bids: you name one amount and pay exactly that if it is higher than the competitor's hidden bid. If you want a good tile yourself, a competitor may go for it too, and then an auction starts. While paused you can only look, not act. Level 3: the map expands with a new market, and customers start leaving reviews (reputation affects demand). Level 5: a bank (loan 1.5% a day, deposit 0.3% a day); the goal is counted as net worth minus debt. The game pauses on every level change.</li><li>A warehouse is not tied to a sector: an order from any tile goes to the nearest warehouse by tiles (roads only separate sectors on the map). If a warehouse has a queue, part of the orders go elsewhere.</li><li>Warehouse capacity depends on people, equipment and how the process inside is organised.</li><li>Income is €7 per order minus delivery (€0.5 per tile of distance). Wages are €60 a day per person, rent depends on how close to the center you are.</li><li>If you can't keep up in a day, orders pile up in the queue. Above 1.5 days of capacity they are lost with a €1.5 penalty per order.</li><li>Events change demand and costs: a sale in a district, traffic jams, labor shortage, a new residential district.</li><li>Click your warehouse again (or the “Go inside” button) to see what happens inside.</li><li>Inside the warehouse you can see where people's time goes. Upgrades cost money and only help where there is something to improve, so what exactly gets in the way is for you to figure out. A warehouse can be sold for part of its value.</li><li>You can try to buy a competitor's warehouse: offer a price, and they may agree, counter-offer or refuse. Upgrades can be rolled back for 50% of the price.</li><li>From level 3 customers leave reviews: “wrong item”, “late”, “box damaged”. The more complaints, the lower the reputation (0.8 to 1.25), and it multiplies demand. The causes of complaints have to be found inside the warehouse.</li><li>Progress is saved automatically in this browser. “Restart” erases it.</li>",HELP_U="<li>People: €60 a day each, every person handles about 30 picking orders a day (up to 8 per warehouse).</li><li>Equipment (carts, conveyor), 3 levels for €600, €1,200, €2,000: each level gives +35% to people's speed, they walk faster with loads.</li><li>Rearrange racks (€500): popular goods move closer to packing, the path is shorter, picking is faster.</li><li>Redesign aisles (€700): aisles become wider. When 3 or more people work in a warehouse, they get in each other's way in narrow aisles: speed drops (on the bar inside the warehouse this is “jam”) and some boxes get crushed. Redesign removes this. With fewer than 3 people there is no effect.</li><li>Packing table (€400, up to 4): each table packs up to 55 orders a day. A warehouse can't ship more than was packed.</li><li>Scanners (€500): fewer picking mistakes, the share of returns drops from 6% to 1% of orders (each return costs €10).</li><li>Rolling back an upgrade returns 50% of the price. Selling a warehouse: 60% of the build cost plus 50% of what was invested in upgrades.</li>";
+
+let N=9;const PRICE=7,WAGE=60,EQ=[600,1200,2000],GOALS=[25000,50000,100000,180000,300000];
+const T=[];for(let y=0;y<N;y++)for(let x=0;x<N;x++){const r=x%3===0||y%3===0;T.push({x,y,road:r,base:r?0:1+Math.random()*3,m:1,sale:0,wh:null})}
+const tile=(x,y)=>T[y*N+x],dist=(a,b)=>Math.abs(a.x-b.x)+Math.abs(a.y-b.y);
+const cen=t=>Math.max(0,4-(Math.abs(t.x-4)+Math.abs(t.y-4)));
+const bcost=t=>1500+300*cen(t),rent=t=>40+15*cen(t);
+const G={day:1,money:6000,ws:[],log:[],sel:null,run:0,speed:1,lv:1,hist:[],rep:1,seen:{},over:0,jam:0,wl:0,as:[]};
+const f=n=>'€'+Math.round(n).toLocaleString(LANG==='en'?'en-US':'ru-RU').replace('-','−');
+const gm=()=>Math.min(1.5+.75*G.lv,1+(G.day-1)*.012),dem=t=>t.base*t.m*gm()*(G.rep||1)*(t.sale>0?2:1);
+const wk=w=>w.slot?1:.8,ai=w=>w.aisle||w.k<3?1:Math.max(.6,1-.1*(w.k-2));
+const pick=w=>w.k*30*(1+.35*w.e)*wk(w)*ai(w),pack=w=>w.pt*55;
+const cap=w=>Math.floor(Math.min(pick(w),pack(w)));
+const sellp=w=>Math.round(bcost(tile(w.x,w.y))*.6+w.inv*.5);
+const say=(t,c)=>{G.log.unshift('<p class="'+(c||'')+TR('">День ')+G.day+': '+t+'</p>');G.log=G.log.slice(0,40)};
+function ev(){
+const r=Math.random(),b=T.filter(t=>!t.road&&!t.wh),t=b[Math.floor(Math.random()*b.length)];
+if(r<.4){t.sale=4;tipOnce('sale',TR('Распродажа'),TR('В одном районе спрос вырос вдвое на 4 дня. Посмотри, успевает ли твой склад обработать больше заказов.'));say(TR('распродажа в районе (')+t.x+', '+t.y+TR('): спрос ×2 на 4 дня'),'warn')}
+else if(r<.6){G.jam=3;tipOnce('jam',TR('Пробки'),TR('Доставка стала дороже на 60% на три дня. Прибыль с каждого заказа в эти дни меньше.'));say(TR('пробки в городе: доставка дороже на 60% три дня'),'neg')}
+else if(r<.8){G.wl=4;tipOnce('wl',TR('Нехватка рабочих'),TR('Зарплаты выросли на 30% на 4 дня. Расходы на людей в эти дни выше.'));say(TR('нехватка рабочих: зарплаты +30% на 4 дня'),'neg')}
+else{t.m*=1.5;t.nq=6;tipOnce('nq',TR('Новый квартал'),TR('В этом районе спрос вырос навсегда. На карте он отмечен звёздочкой на несколько дней.'));say(TR('новый жилой квартал у (')+t.x+', '+t.y+TR('): спрос там вырос навсегда'),'warn')}}
+const goal=()=>GOALS[G.lv-1]||Math.round(GOALS[4]*Math.pow(1.6,G.lv-5)/1000)*1000;
+const TIPS={e:TR('Что меняется для человека, который каждый раз несёт заказ вручную?'),sl:TR('Посмотри внутри склада: куда ходят люди за самым ходовым товаром и насколько это далеко от упаковки?'),ai:TR('Узкие места бывают не только у упаковки. Что происходит, когда в одном проходе встречаются несколько человек?'),pt:TR('Собрать заказ мало, его ещё нужно упаковать. Посмотри, не стоят ли люди в ожидании.'),sc:TR('Откуда берутся неверные заказы? Загляни к красным коробкам у возвратов внутри склада.')};
+function popup(t,x,res){G.q=G.q||[];G.q.push([t,x,res]);if(document.getElementById('md').hidden)nextPop()}
+function nextPop(){const m=document.getElementById('md');
+if(G.q&&G.q.length){const e=G.q.shift();if(m.hidden)G.pr=G.run&&e[2];document.getElementById('mt').textContent=e[0];document.getElementById('mx').textContent=e[1];m.hidden=false;G.run=0}
+else{m.hidden=true;if(G.pr){G.run=1;G.pr=0}}
+ui()}
+function tipOnce(k,t,x){if(['sale','jam','wl','nq','comp'].includes(k)||G.seen[k])return;G.seen[k]=1;popup(t,x,1)}
+function tut(){if((G.q&&G.q.length)||!document.getElementById('md').hidden)return;
+if(!G.ws.length){tipOnce('t1',TR('Шаг 1: построй склад'),TR('Нажми на любую клетку с домом (не на дорогу), потом на кнопку «Построить склад». Ближе к центру дороже, но доставка короче.'));return}
+if(!G.run&&G.day<=2){tipOnce('t2',TR('Шаг 2: запусти игру'),TR('Склад построен. Нажми «Играть»: дни пойдут сами, и заказы начнут приходить. Пока игра идёт, можно нанимать людей и покупать улучшения, на паузе можно только смотреть.'));return}
+if(G.sel&&G.sel.wh)tipOnce('t3',TR('Панель склада'),TR('«+ человек» нанимает работника: он берёт на себя часть заказов, но стоит €60 в день. Кнопки ниже покупают улучшения, «i» рядом даёт намёк, а во вкладке «Откат» можно вернуть 50% цены. Если очередь растёт, склад не успевает.'));
+if(G.sel&&G.sel.comp)tipOnce('t4',TR('Склад конкурента'),TR('Его можно попытаться купить. Нажми «Начать переговоры»: конкурент назовёт цену, а ты можешь принять её или предложить меньше. Торговаться можно до трёх раундов.'))}
+function nego(t,m){const v=est(t)*(t.f||1);
+if(G.day<(t.cd||0)){G.mn=TR('Конкурент не хочет говорить до дня ')+t.cd+'.';return}
+if(!t.ask){t.ask=Math.round(v*1.4/50)*50;t.rnd=0;t.fin=0;G.mn=TR('Конкурент просит ')+f(t.ask)+'.';return}
+const o=Math.round(t.ask*m/50)*50;
+if(o>=v){const pr=o;t.ask=0;buyC(t,pr);return}
+t.rnd=(t.rnd||0)+1;
+if(o<v*.6){t.cd=G.day+3;t.ask=0;G.mn=TR('Конкурент отказался: «Это несерьёзно». Вернуться к разговору можно через 3 дня.');return}
+if(t.rnd>=3){t.ask=Math.ceil(v/50)*50;t.fin=1;G.mn=TR('Конкурент: «Это моя последняя цена: ')+f(t.ask)+'».';return}
+t.ask=Math.max(Math.ceil(v/50)*50,Math.round((t.ask+o)/2/50)*50);G.mn=TR('Конкурент уступил: просит ')+f(t.ask)+'.'}
+function lockPause(){if(G.run)return;document.querySelectorAll('#pn button[data-a],#bk button[data-a],#au button[data-a],#db button[data-a]').forEach(b=>{const a=b.dataset.a;if(['tb','info','in','out','go'].includes(a))return;if(a==='b'&&!G.ws.length)return;b.disabled=true})}
+function startAuc(t,w0){if(G.auc)return;t.f=t.f||.8+Math.random()*.6;const pl=w0==='p',o=pl?bcost(t):Math.round(bcost(t)*.8/50)*50;G.auc={t,end:G.day+3,price:o,who:pl?'p':'c',v:est(t)*t.f};
+if(pl){tipOnce('auc2',TR('Торги за клетку'),TR('Эту клетку хочет и конкурент. Торги идут 3 дня: ставь выше, и клетка твоя. Платишь свою последнюю ставку.'));say(TR('торги за клетку (')+t.x+', '+t.y+TR('): ты предложил ')+f(o)+TR(', на неё нацелился и конкурент. Итог через 3 дня'),'warn');cReact();return}
+
+tipOnce('auc',TR('Торги за клетку'),TR('Конкурент хочет открыть склад у (')+t.x+', '+t.y+TR('). Торги идут 3 дня: ставь выше, и клетка твоя. Побеждает самая высокая ставка, платишь свою цену.'));
+say(TR('торги за клетку (')+t.x+', '+t.y+TR('): конкурент предложил ')+f(o)+TR('. Итог через 3 дня'),'warn')}
+function cReact(){const a=G.auc;if(!a||a.who!=='p')return;const st=Math.round((150+Math.random()*250)/50)*50;if(a.price+st<=a.v&&Math.random()<.6){a.price+=st;a.who='c';say(TR('конкурент перебил: ')+f(a.price),'neg')}}
+function endAuc(){const a=G.auc,t=a.t;G.auc=null;
+if(a.who==='p'&&G.money>=a.price){G.money-=a.price;t.wh={x:t.x,y:t.y,k:2,e:0,q:0,in:0,done:0,p:0,pt:1,slot:0,aisle:0,sc:0,inv:0};G.ws.push(t.wh);say(TR('торги выиграны: склад у (')+t.x+', '+t.y+TR(') за ')+f(a.price),'pos')}
+else{t.comp=1;say(a.who==='p'?TR('не хватило денег на свою ставку, клетка (')+t.x+', '+t.y+TR(') досталась конкуренту'):TR('конкурент выиграл торги у (')+t.x+', '+t.y+TR(') за ')+f(a.price),'neg')}}
+function startAuc(t,w0){if(G.auc)return;t.f=t.f||.8+Math.random()*.6;
+const pl=w0==='p',e=est(t),lq=.85+Math.random()*.35,mn=pl?bcost(t):Math.round(bcost(t)*.8/50)*50,sig=Math.round(e*lq*(.9+.2*Math.random())/50)*50,bb=Math.max(mn,Math.round(e*lq*(.9+.2*Math.random())*(.85+.1*Math.random())/50)*50);
+G.auc={t,end:G.day+3,mn,sig,lq,bb,pick:Math.max(mn,Math.round(sig*.9/50)*50),my:0};
+tipOnce('auc3',TR('Торги за клетку'),TR('Закрытые ставки: ты называешь одну сумму, конкурент делает свою скрытую. Побеждает большая, платишь свою цену. Чем выше ставка, тем больше шанс выиграть, но тем больше ты переплачиваешь, а оценка клетки неточная. Ставку можно менять до конца торгов.'));
+say(pl?TR('торги за клетку (')+t.x+', '+t.y+TR('): ты хочешь построить склад, но её хочет и конкурент. Подай ставку, итог через 3 дня'):TR('торги за клетку (')+t.x+', '+t.y+TR('): конкурент хочет открыть склад. Подай ставку, итог через 3 дня'),'warn')}
+function cReact(){}
+function endAuc(){const a=G.auc,t=a.t;G.auc=null;
+if(a.my>0&&a.my>=a.bb&&G.money>=a.my){G.money-=a.my;t.wh={x:t.x,y:t.y,k:2,e:0,q:0,in:0,done:0,p:0,pt:1,slot:0,aisle:0,sc:0,inv:0,lq:a.lq};G.ws.push(t.wh);say(TR('торги выиграны: склад у (')+t.x+', '+t.y+TR(') за ')+f(a.my)+TR(', конкурент поставил ')+f(a.bb)+TR('. Место оказалось ')+(a.lq>=1?TR('лучше'):TR('хуже'))+TR(' ожиданий: заказы ×')+a.lq.toFixed(2).replace('.',LANG==='en'?'.':','),'pos')}
+else{t.comp=1;say(a.my>0?(a.my<a.bb?TR('торги проиграны: конкурент поставил ')+f(a.bb)+TR(', твоя ставка ')+f(a.my):TR('не хватило денег на ставку ')+f(a.my)+TR(', клетка (')+t.x+', '+t.y+TR(') досталась конкуренту')):TR('ты не подал ставку, клетка (')+t.x+', '+t.y+TR(') досталась конкуренту (его ставка ')+f(a.bb)+')','neg')}}
+function payback(w,k){const D=w.in||0,mg=w.mg||5,A=o=>Math.min(D,cap(o));let c,g;
+if(k==='e'){if(w.e>2)return null;c=EQ[w.e];g=(A({...w,e:w.e+1})-A(w))*mg}
+else if(k==='sl'){if(w.slot)return null;c=500;g=(A({...w,slot:1})-A(w))*mg}
+else if(k==='ai'){if(w.aisle)return null;c=700;g=(A({...w,aisle:1})-A(w))*mg}
+else if(k==='pt'){if(w.pt>3)return null;c=400;g=(A({...w,pt:w.pt+1})-A(w))*mg}
+else if(k==='sc'){if(w.sc)return null;c=500;g=(w.done||0)*.5}
+else return null;
+return g>.5?Math.ceil(c/g):0}
+const SK='warehouse-city-v1';
+function save(){if(G.nosave)return;try{localStorage.setItem(SK,JSON.stringify({v:1,N,g:{seen:G.seen,debt:G.debt,dep:G.dep,day:G.day,money:G.money,lv:G.lv,jam:G.jam,wl:G.wl,dash:G.dash,over:G.over,speed:G.speed,log:G.log,hist:G.hist,rep:G.rep},t:T.map(t=>({x:t.x,y:t.y,road:t.road,base:t.base,m:t.m,sale:t.sale,nq:t.nq,comp:t.comp,f:t.f,cd:t.cd,ct:t.ct,wh:t.wh})),sel:G.sel?[G.sel.x,G.sel.y]:null}))}catch(e){}}
+function load(){try{const s=JSON.parse(localStorage.getItem(SK));if(!s||s.v!==1)return 0;N=s.N;T.length=0;s.t.forEach(o=>T.push(o));G.ws.length=0;T.forEach(t=>{if(t.wh)G.ws.push(t.wh)});Object.assign(G,s.g);G.run=0;G.sel=s.sel?tile(s.sel[0],s.sel[1]):null;return 1}catch(e){return 0}}
+function spark(series,cols,w,h,ref){w=w||320;h=h||90;const all=series.flat().concat(ref!=null?[ref]:[]),mn=Math.min(0,...all),mx=Math.max(1,...all),n=series[0].length;
+const X=i=>n>1?i/(n-1)*(w-8)+4:w/2,Y=v=>h-4-(v-mn)/(mx-mn)*(h-8);
+return '<svg viewBox="0 0 '+w+' '+h+'" style="width:100%;height:'+h+'px"><line x1="0" x2="'+w+'" y1="'+Y(0)+'" y2="'+Y(0)+'" stroke="#9aa7b4" stroke-opacity=".4"/>'+(ref!=null?'<line x1="0" x2="'+w+'" y1="'+Y(ref)+'" y2="'+Y(ref)+'" stroke="#d9480f" stroke-dasharray="4 3"/>':'')+series.map((s,k)=>'<polyline fill="none" stroke="'+cols[k]+'" stroke-width="2" points="'+s.map((v,i)=>X(i).toFixed(1)+','+Y(v).toFixed(1)).join(' ')+'"/>').join('')+'</svg>'}
+const charts=()=>{const h=G.hist;if(h.length<2)return TR('<p class="sub">Графики появятся после второго дня.</p>');const l=h[h.length-1];
+return '<p class="sub">'+(G.lv>=3?TR('Репутация ')+(G.rep||1).toFixed(2)+'. ':'')+TR('<span style="color:#2a5db0">■</span> выручка ')+f(l[1])+TR('/день, <span style="color:#2b8a3e">■</span> прибыль ')+f(l[2])+TR('/день</p>')+spark([h.map(r=>r[1]),h.map(r=>r[2])],['#2a5db0','#2b8a3e'])+TR('<p class="sub"><span style="color:#d9480f">■</span> капитал ')+f(l[3])+TR(', пунктир цель ')+f(goal())+'</p>'+spark([h.map(r=>r[3])],['#d9480f'],320,90,goal())};
+const nw=()=>G.money+(G.dep||0)-(G.debt||0)+G.ws.reduce((s,w)=>s+sellp(w),0);
+const near=t=>{let s=0;T.forEach(o=>{if(!o.road&&!o.wh&&!o.comp&&dist(o,t)<=2)s+=dem(o)});return s};
+const est=t=>Math.round((bcost(t)*1.2+25*near(t))/50)*50;
+function buyC(t,price){if(G.money<price){G.mn=TR('Не хватает денег: нужно ')+f(price)+'.';return}
+G.money-=price;t.comp=0;t.ct=0;t.wh={x:t.x,y:t.y,k:2,e:0,q:0,in:0,done:0,p:0,pt:1,slot:0,aisle:0,sc:0,inv:0};G.ws.push(t.wh);G.mn='';say(TR('куплен склад конкурента (')+t.x+', '+t.y+TR(') за ')+f(price),'pos')}
+function offer(t,m){const e=est(t),o=Math.round(e*m),v=e*(t.f||1);
+if(G.day<(t.cd||0)){G.mn=TR('Конкурент не хочет говорить до дня ')+t.cd+'.';return}
+if(o>=v)buyC(t,o);
+else if(o>=v*.85){t.ct=Math.max(o,Math.ceil(v/50)*50);G.mn=TR('Конкурент отвечает: «Не меньше ')+f(t.ct)+'».'}
+else{t.cd=G.day+3;t.ct=0;G.mn=TR('Конкурент отказался: «Это несерьёзно». Вернуться к разговору можно через 3 дня.')}}
+const rbb=(w,k,t,r)=>'<button data-a="rb" data-k="'+k+'">'+(G.cr===w.x+','+w.y+k?TR('Точно откатить? +')+f(r):TR('Откатить ')+t+' +'+f(r))+'</button>';
+const rbs=w=>{const b=[];if(w.e>0)b.push(rbb(w,'e',TR('технику ур. ')+w.e,EQ[w.e-1]*.5));if(w.slot)b.push(rbb(w,'sl',TR('стеллажи'),250));if(w.aisle)b.push(rbb(w,'ai',TR('проходы'),350));if(w.pt>1)b.push(rbb(w,'pt',TR('стол упаковки'),200));if(w.sc)b.push(rbb(w,'sc',TR('сканеры'),250));return b.length?'<div class="bar rbp">'+b.join('')+'</div>':TR('<p class="sub rbp">Откатывать пока нечего.</p>')};
+const cscore=t=>{let m=1e9;T.forEach(o=>{if(o.comp)m=Math.min(m,dist(t,o)*.85+1)});return m};
+function addComp(){if(T.filter(t=>t.comp).length>=G.lv+1)return;
+const c=T.filter(t=>!t.road&&!t.wh&&!t.comp&&!T.some(o=>o.comp&&dist(o,t)<4));if(!c.length)return;
+c.sort((a,b)=>dem(b)-dem(a));const t=c[0];t.f=.8+Math.random()*.6;if(T.some(o=>o.comp)){startAuc(t);return}t.comp=1;tipOnce('comp',TR('Конкурент'),TR('Конкурент открыл склад (фиолетовый на карте). Он забирает заказы с клеток, которые ближе к нему, чем к твоим складам, и там, где у тебя очередь.'));say(TR('конкурент открыл склад у (')+t.x+', '+t.y+TR('): он забирает заказы ближайших районов'),'neg')}
+function grow(){const old=T.slice(),n0=N;N=12;T.length=0;for(let y=0;y<N;y++)for(let x=0;x<N;x++){const o=(x<n0&&y<n0)?old[y*n0+x]:null,r=x%3===0||y%3===0;T.push(o||{x,y,road:r,base:r?0:2+Math.random()*3,m:1.3,sale:0,wh:null})}}
+function lvl(){G.lv++;G.run=0;
+if(G.lv===2)say(TR('УРОВЕНЬ 2: на рынок пришли конкуренты. Цель: ')+f(goal())+TR('. Игра на паузе.'),'warn');
+else if(G.lv===3){grow();size();say(TR('УРОВЕНЬ 3: открыт новый рынок, карта выросла до 12×12. Теперь клиенты оставляют отзывы: от них зависят репутация и спрос. Цель: ')+f(goal())+TR('. Игра на паузе.'),'warn')}
+else say(TR('УРОВЕНЬ ')+G.lv+TR(': конкурентов стало больше. Цель: ')+f(goal())+TR('. Игра на паузе.'),'warn');
+const LP={2:[TR('Уровень 2: конкуренты'),TR('На рынок пришли конкуренты (фиолетовые склады). Они забирают заказы у ближайших клеток. У них можно попытаться купить склад: нажми на фиолетовый дом.')],3:[TR('Уровень 3: новый рынок и отзывы'),TR('Карта выросла до 12×12. Теперь клиенты оставляют отзывы: «привезли не то», «опоздали», «коробка помята». От них зависят репутация и спрос.')]};
+LP[5]=[TR('Уровень 5: банк'),TR('Открылся банк. Кредит ускоряет рост, но 1,5% в день платишь всегда. Депозит даёт 0,3% в день. Цель считается как капитал минус долг.')];
+const lp=LP[G.lv]||[TR('Уровень ')+G.lv,TR('Конкурентов стало больше.')];if(G.lv===2)G.seen.comp=1;popup(lp[0],lp[1]+TR(' Цель: ')+f(goal())+'.',0);
+addComp()}
+function step(){
+if(G.over)return;
+G.day++;
+T.forEach(t=>{if(t.road)return;t.base=Math.max(.5,Math.min(9,t.base+(Math.random()-.5)*.8));if(t.sale>0)t.sale--;if(t.nq>0)t.nq--});
+if(G.jam>0)G.jam--;if(G.wl>0)G.wl--;
+if(G.auc){if(G.day>=G.auc.end)endAuc();else cReact()}
+if(Math.random()<.3)ev();
+if(G.lv>=2&&G.day%10===0)addComp();
+const ws=G.ws,cp=ws.map(cap),inf=ws.map(()=>({n:0,c:0}));G.as=[];G.lc=0;G.rv=0;G.fb=[0,0,0,0];
+if(ws.length)T.forEach(t=>{if(t.road||t.wh||t.comp)return;
+const d=dem(t);let bi=0,bs=1e9;
+ws.forEach((w,i)=>{const s=dist(t,w)+w.q/Math.max(cp[i],1)*3;if(s<bs){bs=s;bi=i}});
+if(cscore(t)<bs){G.lc+=d;return}
+const dq=d*(ws[bi].lq||1);inf[bi].n+=dq;inf[bi].c+=dq*dist(t,ws[bi])*.5*(G.jam>0?1.6:1);G.as.push([t,bi,d])});
+let tot=0;
+ws.forEach((w,i)=>{
+const all=w.q+inf[i].n,done=Math.min(all,cp[i]);let q=all-done,lost=0;
+if(q>cp[i]*1.5){lost=q-cp[i]*1.5;q=cp[i]*1.5}
+const dc=all?inf[i].c*done/all:0,wg=w.k*WAGE*(G.wl>0?1.3:1),rn=rent(tile(w.x,w.y));
+const p=done*PRICE-dc-wg-rn-lost*1.5-done*(w.sc?.01:.06)*10;
+const wr=Math.round(done*(w.sc?.01:.06)),lt=Math.round(Math.min(done,w.q)),dm=Math.round(done*(1-ai(w))*.15);w.cw=[wr,lt,dm];w.mg=done>0?(done*PRICE-dc-done*(w.sc?.01:.06)*10)/done:PRICE-1.5;G.fb[0]+=wr;G.fb[1]+=lt;G.fb[2]+=dm;G.fb[3]+=done;G.rv+=done*PRICE;w.q=q;w.in=inf[i].n;w.done=done;w.p=p;tot+=p;
+if(lost>1)say(TR('склад (')+w.x+', '+w.y+TR(') не успевает: потеряно ')+Math.round(lost)+TR(' заказов'),'neg')});
+tot-=(G.lv>=3?G.fb[2]*6:0);tot-=(G.debt||0)*.015;tot+=(G.dep||0)*.003;G.money+=tot;G.hist.push([G.day,Math.round(G.rv),Math.round(tot),Math.round(nw())]);if(G.hist.length>150)G.hist.shift();
+if(ws.length){if(G.lc>1)say(TR('ушло к конкурентам: ')+Math.round(G.lc)+TR(' заказов'),'neg')}else say(TR('склада нет, заказы уходят конкурентам'),'neg');
+if(G.lv>=3&&G.fb[3]>0){const bf=(G.fb[0]+G.fb[1]+G.fb[2])/G.fb[3],pr=[];if(G.fb[0])pr.push(TR('«привезли не то» ×')+G.fb[0]);if(G.fb[1])pr.push(TR('«опоздали» ×')+G.fb[1]);if(G.fb[2])pr.push(TR('«коробка помята» ×')+G.fb[2]);G.rep=Math.max(.8,Math.min(1.25,G.rep+(.15-bf)*.03));say(TR('отзывы: ')+(pr.length?pr.join(', '):TR('жалоб нет'))+TR('. Репутация ')+G.rep.toFixed(2),bf>.15?'neg':'pos')}
+if(nw()>=goal())lvl();
+else if(G.money<-1500){if(G.lv===1&&G.day<=25){G.money=0;say(TR('мягкий старт: банк списал долг. Попробуй ещё раз, это учебный период.'),'warn')}else{G.over=1;say(TR('банкротство'),'neg')}}
+ui()}
+const cv=document.getElementById('cv'),cx=cv.getContext('2d');
+let W=0,H=0,tw=0,th=0,ox=0,oy=50,dpr=1;
+function size(){dpr=window.devicePixelRatio||1;W=cv.clientWidth;tw=W/(N+1);th=tw/2;ox=W/2;H=W*.5+110;cv.style.height=H+'px';cv.width=W*dpr;cv.height=H*dpr;cx.setTransform(dpr,0,0,dpr,0,0)}
+const P=(x,y)=>[(x-y)*tw/2+ox,(x+y)*th/2+oy+th/2];
+function poly(pts,c,s){cx.beginPath();pts.forEach((p,i)=>i?cx.lineTo(p[0],p[1]):cx.moveTo(p[0],p[1]));cx.closePath();cx.fillStyle=c;cx.fill();if(s){cx.strokeStyle=s;cx.lineWidth=2;cx.stroke()}}
+function box(x,y,h,hue,sat,l,sel){
+const [c,d]=P(x,y),a=tw/2*.82,b=th/2*.82;
+poly([[c-a,d],[c,d+b],[c,d+b-h],[c-a,d-h]],'hsl('+hue+','+sat+'%,'+(l-14)+'%)');
+poly([[c+a,d],[c,d+b],[c,d+b-h],[c+a,d-h]],'hsl('+hue+','+sat+'%,'+(l-7)+'%)');
+poly([[c,d-b-h],[c+a,d-h],[c,d+b-h],[c-a,d-h]],'hsl('+hue+','+sat+'%,'+l+'%)',sel?'#fff':0)}
+function axes(){cx.fillStyle=dk?'#9aa7b4':'#5d6b7a';cx.font='600 10px sans-serif';cx.textAlign='center';for(let i=0;i<N;i++){let [a,b]=P(i,-1);cx.fillText(i,a,b);[a,b]=P(-1,i);cx.fillText(i,a,b)}}
+function brk(w){const c=Math.max(cap(w),1),pc=pick(w),u=Math.min(1,(w.q+w.in)/c),st=1-ai(w),wt=pc>pack(w)?1-pack(w)/pc:0,id=Math.min(.8,1-u),rem=Math.max(0,1-st-wt-id),wl=rem*(w.slot?.2:.45),p=[rem-wl,wl,wt,st,id],s=p.reduce((a,b)=>a+b)||1;return p.map(x=>Math.round(x/s*100))}
+function drawCity(now){
+axes();
+T.forEach(t=>{const [c,d]=P(t.x,t.y),a=tw/2,b=th/2;
+poly([[c,d-b],[c+a,d],[c,d+b],[c-a,d]],t.road?'#79848e':'#9db093',G.sel===t?'#d9480f':(t.sale>0||t.nq>0||(G.auc&&G.auc.t===t))?'#e6a100':0)});
+G.as.forEach(([t,bi,d])=>{const w=G.ws[bi];if(!w)return;const p=P(t.x,t.y),q=P(w.x,w.y);
+cx.strokeStyle='rgba(30,60,110,.18)';cx.lineWidth=1;cx.beginPath();cx.moveTo(p[0],p[1]);cx.lineTo(q[0],q[1]);cx.stroke();
+if(d>2.2&&G.run){const u=((now/2200)*G.speed+t.x*.37+t.y*.21)%1;cx.fillStyle='#1b4fb5';cx.fillRect(q[0]+(p[0]-q[0])*u-2,q[1]+(p[1]-q[1])*u-2,4,4)}});
+T.forEach(t=>{if(t.road)return;
+if(t.wh){const w=t.wh,r=w.q/Math.max(cap(w),1);box(t.x,t.y,30,r>1?5:r>.3?40:215,70,r>1?45:r>.3?50:42,G.sel===t)}
+else if(t.comp)box(t.x,t.y,30,280,40,44,G.sel===t);
+else{const d=Math.min(9,dem(t));box(t.x,t.y,5+d*3,150-d/9*130,50,64,G.sel===t);
+if(t.sale>0){const [c,e]=P(t.x,t.y);cx.fillStyle='#d9480f';cx.font='700 14px sans-serif';cx.textAlign='center';cx.fillText('%',c,e-30)}
+if(t.nq>0){const [c,e]=P(t.x,t.y);cx.fillStyle='#7048e8';cx.font='700 14px sans-serif';cx.textAlign='center';cx.fillText('★',c,e-30)}
+if(G.auc&&G.auc.t===t){const [c,e]=P(t.x,t.y);cx.fillStyle='#1b4fb5';cx.font='700 15px sans-serif';cx.textAlign='center';cx.fillText('$',c,e-30)}}});
+}
+function zoom(w,dir){if(G.z)return;if(dir>0)G.ins=w;G.z={t0:performance.now(),dir,w:dir>0?w:G.ins};ui()}
+const dk=matchMedia('(prefers-color-scheme:dark)').matches;
+function drawIn(w,now){
+const sv=[tw,th,ox,oy],R=7,C=8;tw=W/11;th=tw/2;ox=W/2;oy=64;
+for(let y=0;y<R;y++)for(let x=0;x<C;x++){const [c,d]=P(x,y),a=tw/2,b=th/2;poly([[c,d-b],[c+a,d],[c,d+b],[c-a,d]],x<2?'#c9b48a':x>6?'#8fa3b8':(x+y)%2?'#b9c0c6':'#aeb6bd')}
+const k=w.k,cp=Math.max(cap(w),1),pc=pick(w),u=Math.min(1,(w.q+w.in)/cp),st=1-ai(w),wt=pc>pack(w)?1-pack(w)/pc:0,id=Math.min(.8,1-u),rem=Math.max(0,1-st-wt-id),wl=rem*(w.slot?.2:.45),parts=[rem-wl,wl,wt,st,id],sm=parts.reduce((a,b)=>a+b)||1;
+const it=[],rows=w.aisle?[1,3,5]:[1,2,3,4,5],pt=w.pt,n=Math.min(30,Math.ceil(w.q/4)),over=w.q>cap(w),tx=w.slot?4:2,ty=rows[1];
+rows.forEach(y=>[2,3,4].forEach(x=>it.push([x,y,26,(x===tx&&y===ty)?130:28,45,50])));
+for(let y=0;y<Math.min(R,w.e*2+1);y++)it.push([5,y,4,215,10,40]);
+for(let y=1;y<=pt;y++)it.push([6,y,12,200,30,72]);
+for(let i=0;i<(w.sc?1:4);i++)it.push([7,6,5+i*6,5,70,55]);
+for(let i=0;i<n;i++)it.push([i%2,Math.floor(i/2)%R,6+Math.floor(i/(2*R))*7,over?5:28,65,58]);
+it.sort((p,q)=>p[0]+p[1]-q[0]-q[1]).forEach(a=>box(...a));
+const n1=Math.round(k*st),n2=Math.round(k*wt),n3=Math.round(k*id);
+for(let i=0;i<k;i++){let x,y,col='#d9480f',cr=0,mk='';
+if(i<n1){x=3;y=ty+(i%2?.7:-.7);col='#c92a2a';mk='!'}
+else if(i<n1+n2){x=5.5;y=1+i%pt;col='#6c8ebf';cr=1}
+else if(i<n1+n2+n3){x=.9+(i%2)*.8;y=5.3;col='#9aa3ab'}
+else{const per=(w.slot?1800:3400)/(1+.25*w.e),uu=(now/per+i*.27)%1,go=uu<.5,v=go?uu*2:(uu-.5)*2,a=go?[6,1+i%pt]:[tx+.5,ty],b=go?[tx+.5,ty]:[6,1+i%pt];x=a[0]+(b[0]-a[0])*v;y=a[1]+(b[1]-a[1])*v;cr=!go}
+const [sx,sy]=P(x,y);cx.fillStyle=col;cx.fillRect(sx-3,sy-13,6,10);cx.fillStyle='#f1c27d';cx.beginPath();cx.arc(sx,sy-16,3.5,0,7);cx.fill();
+if(cr){cx.fillStyle='#b98b5a';cx.fillRect(sx-4,sy-11,8,6)}
+if(mk){cx.fillStyle='#c92a2a';cx.font='700 13px sans-serif';cx.textAlign='center';cx.fillText(mk,sx,sy-22)}}
+if(w.done>0)box(7,1+((now/3500)%1)*4,14,215,60,48);
+const ink=dk?'#e8ecf0':'#1c2430';cx.fillStyle=ink;cx.font='600 11px sans-serif';cx.textAlign='center';
+[[TR('Приёмка'),.5],[TR('Стеллажи'),3],[TR('Упаковка'),6],[TR('Отгрузка, возвраты'),7.4]].forEach(([s,x])=>{const [lx,ly]=P(x,R-.3);cx.fillText(s,lx,ly+14)});
+cx.textAlign='left';cx.font='600 14px sans-serif';cx.fillText(TR('Склад (')+w.x+', '+w.y+TR('): мощность ')+cap(w)+TR(', очередь ')+Math.round(w.q),10,20);
+const by=H-52,nm=[[TR('Работа'),'#2b8a3e'],[TR('Ходьба'),'#e6a100'],[TR('Ждут упаковку'),'#6c8ebf'],[TR('Затор в проходе'),'#c92a2a'],[TR('Простой'),'#9aa3ab']];let bx=10;
+parts.forEach((p,i)=>{const l=p/sm*(W-20);cx.fillStyle=nm[i][1];cx.fillRect(bx,by,l,12);bx+=l});
+cx.font='11px sans-serif';cx.fillStyle=ink;const tt=nm.map((m,i)=>m[0]+' '+Math.round(parts[i]/sm*100)+'%');
+let lx=10;tt.forEach((s,i)=>{if(i===3)lx=10;const ly=by+(i<3?27:42);cx.fillStyle=nm[i][1];cx.fillRect(lx,ly-9,10,10);cx.fillStyle=ink;cx.fillText(s,lx+14,ly);lx+=14+cx.measureText(s).width+12});
+[tw,th,ox,oy]=sv}
+function drawOld(w,now){
+const sv=[tw,th,ox,oy],R=7,C=8;tw=W/11;th=tw/2;ox=W/2;oy=64;
+for(let y=0;y<R;y++)for(let x=0;x<C;x++){const [c,d]=P(x,y),a=tw/2,b=th/2;poly([[c,d-b],[c+a,d],[c,d+b],[c-a,d]],x<2?'#c9b48a':x>6?'#8fa3b8':(x+y)%2?'#b9c0c6':'#aeb6bd')}
+const it=[],pk=Math.min(5,Math.ceil(w.k/2)),n=Math.min(30,Math.ceil(w.q/4)),over=w.q>cap(w);
+[1,3,5].forEach(y=>[3,4].forEach(x=>it.push([x,y,26,28,45,50])));
+for(let y=0;y<Math.min(R,w.e*2+1);y++)it.push([5,y,4,215,10,40]);
+for(let y=1;y<=pk;y++)it.push([6,y,12,200,30,72]);
+for(let i=0;i<n;i++)it.push([i%2,Math.floor(i/2)%R,6+Math.floor(i/(2*R))*7,over?5:28,65,58]);
+it.sort((p,q)=>p[0]+p[1]-q[0]-q[1]).forEach(a=>box(...a));
+for(let i=0;i<w.k;i++){const u=(now/(2600-w.e*500)+i*.27)%1,pr=[6,1+i%pk],rk=[3.5,1+(i%3)*2],go=u<.5,v=go?u*2:(u-.5)*2,a=go?pr:rk,b=go?rk:pr,x=a[0]+(b[0]-a[0])*v,y=a[1]+(b[1]-a[1])*v,[sx,sy]=P(x,y);
+cx.fillStyle='#d9480f';cx.fillRect(sx-3,sy-13,6,10);cx.fillStyle='#f1c27d';cx.beginPath();cx.arc(sx,sy-16,3.5,0,7);cx.fill();
+if(!go){cx.fillStyle='#b98b5a';cx.fillRect(sx-4,sy-11,8,6)}}
+if(w.done>0)box(7,1+((now/3500)%1)*5,14,215,60,48);
+cx.fillStyle=dk?'#e8ecf0':'#1c2430';cx.font='600 12px sans-serif';cx.textAlign='center';
+[[TR('Приёмка'),.5],[TR('Стеллажи'),3.5],[TR('Упаковка'),6],[TR('Отгрузка'),7.5]].forEach(([s,x])=>{const [lx,ly]=P(x,R-.3);cx.fillText(s,lx,ly+14)});
+cx.textAlign='left';cx.font='600 14px sans-serif';cx.fillText(TR('Склад (')+w.x+', '+w.y+TR('): мощность ')+cap(w)+TR(', очередь ')+Math.round(w.q),10,20);
+cx.font='12px sans-serif';cx.fillText(TR('Люди несут заказы со стеллажей на упаковку. Очередь копится слева.'),10,38);
+[tw,th,ox,oy]=sv}
+function draw(now){
+cx.clearRect(0,0,W,H);
+const dt=Math.min(100,now-(G.lt||now));G.lt=now;if(G.run)G.gt=(G.gt||0)+dt;const gt=G.gt||0;
+const z=G.z;let s=G.ins?1:0;
+if(z){let p=Math.min(1,(now-z.t0)/900);p=p*p*(3-2*p);s=z.dir>0?p:1-p;if(now-z.t0>=900){G.z=null;if(z.dir<0)G.ins=null;ui()}}
+const w=G.ins||(z&&z.w);
+if(s<1){if(s>0&&w){const [wx,wy]=P(w.x,w.y);cx.save();cx.translate(W/2,H/2);cx.scale(1+s*7,1+s*7);cx.translate(-wx,-wy);cx.globalAlpha=1-s;drawCity(gt);cx.restore()}else drawCity(gt)}
+if(s>0&&w){cx.globalAlpha=s;drawIn(w,gt);cx.globalAlpha=1}
+requestAnimationFrame(draw)}
+function ui(){
+document.getElementById('st').innerHTML='<div><b class="num">'+G.lv+TR('</b><span class="sub">уровень</span></div><div><b class="num">')+G.day+TR('</b><span class="sub">день</span></div><div><b class="num ')+(G.money<0?'neg':'')+'">'+f(G.money)+(G.hist.length?' <small class="'+(G.hist[G.hist.length-1][2]>=0?'pos':'neg')+'">('+(G.hist[G.hist.length-1][2]>=0?'+':'')+f(G.hist[G.hist.length-1][2])+')</small>':'')+TR('</b><span class="sub">касса (за день)</span></div><div><b class="num">')+f(nw())+TR('</b><span class="sub">капитал, цель ')+f(goal())+'</span></div>';
+document.getElementById('pp').textContent=G.run?TR('Пауза'):TR('Играть');
+document.querySelectorAll('.sp').forEach(b=>b.classList.toggle('on',+b.dataset.s===G.speed));
+const t=G.sel,p=document.getElementById('pn');
+if(!t)p.innerHTML=TR('<b>Нажми на клетку.</b><p class="sub">Ближе к центру дороже, но доставка короче.</p>');
+else if(t.road)p.innerHTML=TR('Дорога. Строить нельзя.');
+else if(t.comp)p.innerHTML=TR('<b>Склад конкурента (')+t.x+', '+t.y+TR(')</b><p class="sub">Забирает заказы с клеток, которые ближе к нему, чем к твоим складам, или где у тебя очередь.</p><p class="sub">Оценочная цена покупки около ')+f(est(t))+TR('. Реальную цену он назовёт сам.</p>')+(G.mn?'<p>'+G.mn+'</p>':'')+'<div class="bar">'+(t.ask?'<button data-a="ac"'+(G.money<t.ask?' disabled':'')+TR('>Принять ')+f(t.ask)+'</button>'+(t.fin?'':[.7,.85,.95].map(m=>'<button data-a="of" data-m="'+m+TR('">Предложить ')+f(Math.round(t.ask*m/50)*50)+'</button>').join('')):TR('<button data-a="of" data-m="0">Начать переговоры</button>'))+'</div>';
+else if(t.wh){const w=t.wh,c=cap(w),r=w.q/Math.max(c,1);
+const h='';
+p.innerHTML=TR('<b>Склад (')+t.x+', '+t.y+')</b><p class="sub">'+(G.ins?TR('Аренда'):TR('Мощность ')+c+TR(' заказов/день, приходит около ')+Math.round(w.in||0)+TR(', очередь ')+Math.round(w.q)+TR(', аренда'))+' '+f(rent(t))+TR('/день.')+(G.lv>=3&&w.cw?TR(' Вчера жалобы клиентов: не то ')+w.cw[0]+TR(', опоздали ')+w.cw[1]+TR(', помято ')+w.cw[2]+'.':'')+'</p><p class="'+(r>1?'neg':'')+'">'+h+'</p><div class="bar"><button data-a="tb" data-v="m" class="'+(G.pt2==='r'?'':'on')+TR('">Улучшения</button><button data-a="tb" data-v="r" class="')+(G.pt2==='r'?'on':'')+TR('">Откат</button></div><div class="bar mnp"><button data-a="')+(G.ins?'out':'in')+'">'+(G.ins?TR('Выйти на карту'):TR('Войти внутрь'))+TR('</button><button data-a="h" data-d="-1">− человек (')+w.k+TR(')</button><button data-a="h" data-d="1">+ человек</button><button data-a="e"')+(w.e>2||G.money<EQ[w.e]?' disabled':'')+'>'+(w.e>2?TR('Техника: максимум'):TR('Техника ур. ')+(w.e+1)+' '+f(EQ[w.e]))+'</button></div><div class="bar mnp"><button data-a="sl"'+(w.slot||G.money<500?' disabled':'')+'>'+(w.slot?TR('Стеллажи переставлены'):TR('Переставить стеллажи €500'))+'</button><button data-a="ai"'+(w.aisle||G.money<700?' disabled':'')+'>'+(w.aisle?TR('Проходы перепланированы'):TR('Перепланировать проходы €700'))+'</button><button data-a="pt"'+(w.pt>3||G.money<400?' disabled':'')+'>'+(w.pt>3?TR('Столов упаковки: максимум'):TR('Стол упаковки €400 (сейчас ')+w.pt+')')+'</button><button data-a="sc"'+(w.sc||G.money<500?' disabled':'')+'>'+(w.sc?TR('Сканеры есть'):TR('Сканеры €500'))+'</button><button data-a="sell">'+(G.cf===w?TR('Точно продать? ')+f(sellp(w)):TR('Продать склад ')+f(sellp(w)))+'</button></div>'+rbs(w)}
+else{let s=0;T.forEach(o=>{if(!o.road&&!o.wh&&dist(o,t)<=2)s+=dem(o)});
+p.innerHTML=TR('<b>Свободная клетка (')+t.x+', '+t.y+TR(')</b><p class="sub">Спрос в радиусе 2 клеток: около ')+Math.round(s)+TR(' заказов/день. Аренда ')+f(rent(t))+TR('/день.</p><div class="bar"><button data-a="b"')+(G.money<bcost(t)?' disabled':'')+TR('>Построить склад ')+f(bcost(t))+'</button></div>'}
+p.className='card '+(G.pt2==='r'?'tabr':'tabm');
+if(G.auc&&G.sel===G.auc.t){const bb=p.querySelector('button[data-a="b"]');if(bb){bb.disabled=true;bb.textContent=TR('Идут торги за эту клетку')}}
+['e','sl','ai','pt','sc'].forEach(k=>{const bb=p.querySelector('button[data-a="'+k+'"]');if(bb){const i=document.createElement('button');i.className='ib';i.dataset.a='info';i.dataset.k=k;i.textContent='i';bb.after(i)}});
+if(G.tip&&p.querySelector('button.ib')){const q=document.createElement('p');q.className='tip mnp';q.textContent=TIPS[G.tip];p.appendChild(q)}
+const hn=!G.ws.length?TR('Шаг 1 из 3: нажми на любую клетку с домом (не на дорогу) и построй склад.'):(G.day<2&&!G.run?TR('Шаг 2 из 3: нажми «Играть». Дни пойдут сами, а заказы будут идти на склад.'):(G.day<8?TR('Шаг 3 из 3: следи за кассой. Если в панели склада растёт очередь, добавь людей кнопкой «+ человек».'):''));
+document.getElementById('hint').textContent='';
+const dbEl=document.getElementById('db'),CL=['#2b8a3e','#e6a100','#6c8ebf','#c92a2a','#9aa3ab'],NMS=[TR('Работа'),TR('Ходьба'),TR('Ждут упаковку'),TR('Затор'),TR('Простой')];
+if(!G.dash)dbEl.innerHTML=TR('<b>Панель управления</b><p class="sub">Сводка по всем складам на одном экране: люди, нагрузка, очередь, итог дня и на что уходит время. Платная опция, разовая покупка.</p><div class="bar"><button data-a="dash"')+(G.money<1500?' disabled':'')+TR('>Купить €1500</button></div>');
+else dbEl.innerHTML=TR('<b>Панель управления</b>')+charts()+(G.lv>=2?TR('<p class="sub">Ушло к конкурентам за день: ')+Math.round(G.lc||0)+TR(' заказов</p>'):'')+(G.ws.length?'<div class="sub">'+NMS.map((n,i)=>'<span style="color:'+CL[i]+'">■</span> '+n).join('&nbsp; ')+'</div>'+G.ws.map(w=>{const p=brk(w);return TR('<div style="border-top:1px solid var(--line);padding:8px 0"><b>Склад (')+w.x+', '+w.y+TR(')</b> <span class="sub">люди ')+w.k+TR(', мощность ')+cap(w)+TR(', приходит ')+Math.round(w.in)+TR(', очередь ')+Math.round(w.q)+TR(', итог дня <span class="')+(w.p>=0?'pos':'neg')+'">'+f(w.p)+'</span></span><div class="stk">'+p.map((v,i)=>'<i style="width:'+v+'%;background:'+CL[i]+'"></i>').join('')+'</div><span class="sub">'+p.map((v,i)=>NMS[i]+' '+v+'%').join(', ')+'</span> <button data-a="'+(G.ins===w?'out':(G.sel&&G.sel.wh===w?'in':'go'))+'" data-x="'+w.x+'" data-y="'+w.y+'">'+(G.ins===w?TR('Выйти'):(G.sel&&G.sel.wh===w?TR('Войти'):TR('Открыть')))+'</button></div>'}).join(''):TR('<p class="sub">Складов пока нет.</p>'));
+const bkEl=document.getElementById('bk');bkEl.style.display=G.lv>=5?'':'none';
+if(G.lv>=5){const lim=Math.max(0,Math.round((nw()*.6-(G.debt||0))/100)*100);bkEl.innerHTML=TR('<b>Банк</b><p class="sub">Кредит: ')+f(G.debt||0)+TR(' под 1,5% в день (')+f((G.debt||0)*.015)+TR('/день), ещё доступно ')+f(lim)+TR('. Депозит: ')+f(G.dep||0)+TR(' под 0,3% в день (')+f((G.dep||0)*.003)+TR('/день).</p><div class="bar"><button data-a="ln"')+(lim<500?' disabled':'')+TR('>Кредит +€2 000</button><button data-a="rp"')+(!G.debt?' disabled':'')+TR('>Погасить €2 000</button><button data-a="dp"')+(G.money<500?' disabled':'')+TR('>Депозит +€2 000</button><button data-a="dw"')+(!G.dep?' disabled':'')+TR('>Снять €2 000</button></div>')}
+const au=document.getElementById('au');
+if(G.auc){const a=G.auc,left=Math.max(0,a.end-G.day);au.style.display='';au.innerHTML=TR('<b>Торги за клетку (')+a.t.x+', '+a.t.y+TR(')</b><p class="sub">Закрытые ставки: называешь одну сумму и платишь именно её, если победишь. Оценка стоимости клетки: около ')+f(a.sig)+TR(' (±15%, точнее не известно). Минимальная ставка ')+f(a.mn)+TR('. Осталось дней: ')+left+TR('.</p><p>Твоя ставка: <b>')+f(a.pick)+'</b>'+(a.my?TR(' (подана: ')+f(a.my)+')':TR(' (ещё не подана)'))+'</p><div class="bar"><button data-a="bp" data-x="-1000">−€1000</button><button data-a="bp" data-x="-250">−€250</button><button data-a="bp" data-x="250">+€250</button><button data-a="bp" data-x="1000">+€1000</button><button data-a="bs"'+(G.money<a.pick?' disabled':'')+TR('>Подать ставку</button></div>')}else au.style.display='none';
+document.getElementById('lg').innerHTML=G.log.join('');tut();lockPause();save()}
+cv.addEventListener('click',e=>{
+const r=cv.getBoundingClientRect(),px=e.clientX-r.left,py=e.clientY-r.top,a=(px-ox)/(tw/2),b=(py-oy-th/2)/(th/2);
+const x=Math.round((a+b)/2),y=Math.round((b-a)/2);
+const n=x>=0&&y>=0&&x<N&&y<N?tile(x,y):null;if(G.ins||G.z)return;if(n&&n===G.sel&&n.wh){zoom(n.wh,1);return}G.sel=n;G.mn='';G.tip=null;ui()});
+document.addEventListener('click',e=>{
+const b=e.target.closest('button');if(!b||b.disabled)return;const t=G.sel,a=b.dataset.a;
+if(a&&!G.run&&!['tb','info','in','out','go'].includes(a)&&!(a==='b'&&!G.ws.length)){say(TR('на паузе действия недоступны. Нажми «Играть»'),'warn');ui();return}
+if(b.id==='mo'){nextPop();return}
+if(b.classList.contains('tb')){document.querySelectorAll('.tb').forEach(x=>x.classList.toggle('on',x===b));document.getElementById('t-r').hidden=b.dataset.t!=='r';document.getElementById('t-u').hidden=b.dataset.t!=='u';return}
+if(b.id==='rs'){if(G.rs){try{localStorage.removeItem(SK)}catch(e){}G.nosave=1;location.reload()}else{G.rs=1;b.textContent=TR('Точно заново?');setTimeout(()=>{G.rs=0;b.textContent=TR('Заново')},3000)}}
+else if(b.id==='pp'){G.run=!G.run;ui()}
+else if(b.classList.contains('sp')){G.speed=+b.dataset.s;clearInterval(tm);tm=setInterval(tick,7000/G.speed);ui()}
+else if(a&&!G.over){
+if(a==='in'&&t&&t.wh){zoom(t.wh,1);tipOnce('t5',TR('Склад изнутри'),TR('Так выглядит склад изнутри: люди несут заказы со стеллажей на упаковку. Полоса внизу показывает, на что уходит время людей: работа, ходьба, ожидание, затор, простой. Смотри, где время теряется.'))}
+if(a==='ln'){const lim=Math.max(0,Math.round((nw()*.6-(G.debt||0))/100)*100),x=Math.min(2000,lim);if(x>0){G.debt=(G.debt||0)+x;G.money+=x;say(TR('взят кредит ')+f(x),'warn')}}
+if(a==='rp'){const x=Math.min(2000,G.debt||0,Math.max(0,Math.floor(G.money)));if(x>0){G.debt-=x;G.money-=x;say(TR('погашено ')+f(x),'pos')}}
+if(a==='dp'){const x=Math.min(2000,Math.max(0,Math.floor(G.money/100)*100));if(x>0){G.dep=(G.dep||0)+x;G.money-=x;say(TR('на депозит ')+f(x),'pos')}}
+if(a==='dw'){const x=Math.min(2000,G.dep||0);if(x>0){G.dep-=x;G.money+=x;say(TR('снято с депозита ')+f(x),'pos')}}
+if(a==='bp'&&G.auc)G.auc.pick=Math.max(G.auc.mn,G.auc.pick+(+b.dataset.x));
+if(a==='bs'&&G.auc){if(G.money>=G.auc.pick){G.auc.my=G.auc.pick;say(TR('ставка подана: ')+f(G.auc.pick),'warn')}else say(TR('не хватает денег на такую ставку'),'neg')}
+if(a==='info')G.tip=G.tip===b.dataset.k?null:b.dataset.k;
+if(a==='tb')G.pt2=b.dataset.v;
+if(a==='out')zoom(null,-1);
+if(a==='of'&&t&&t.comp)nego(t,+b.dataset.m);
+if(a==='ac'&&t&&t.comp&&t.ask){const pr=t.ask;t.ask=0;buyC(t,pr)}
+if(a==='dash'&&G.money>=1500){G.money-=1500;G.dash=1;say(TR('куплена панель управления'),'warn')}
+if(a==='go'&&!G.ins){G.sel=tile(+b.dataset.x,+b.dataset.y)}
+if(a!=='sell')G.cf=null;if(a!=='rb')G.cr=null;
+const W2=t&&t.wh,buy=(c,fn)=>{if(W2&&G.money>=c){G.money-=c;W2.inv+=c;fn(W2)}};
+if(a==='rb'&&W2){const k=b.dataset.k,id=t.x+','+t.y+k;
+if(G.cr!==id)G.cr=id;
+else{G.cr=null;let c=0;
+if(k==='e'&&W2.e>0){c=EQ[W2.e-1];W2.e--}
+else if(k==='sl'&&W2.slot){c=500;W2.slot=0}
+else if(k==='ai'&&W2.aisle){c=700;W2.aisle=0}
+else if(k==='pt'&&W2.pt>1){c=400;W2.pt--}
+else if(k==='sc'&&W2.sc){c=500;W2.sc=0}
+if(c){G.money+=c*.5;W2.inv=Math.max(0,W2.inv-c);say(TR('откат улучшения на складе (')+t.x+', '+t.y+'): +'+f(c*.5),'warn')}}}
+if(a==='sl'&&W2&&!W2.slot)buy(500,w=>w.slot=1);
+if(a==='ai'&&W2&&!W2.aisle)buy(700,w=>w.aisle=1);
+if(a==='pt'&&W2&&W2.pt<4)buy(400,w=>w.pt++);
+if(a==='sc'&&W2&&!W2.sc)buy(500,w=>w.sc=1);
+if(a==='sell'&&W2){if(G.cf===W2){const v=sellp(W2);G.money+=v;G.ws.splice(G.ws.indexOf(W2),1);t.wh=null;G.ins=null;G.z=null;G.cf=null;say(TR('склад (')+t.x+', '+t.y+TR(') продан за ')+f(v),'warn')}else G.cf=W2}
+if(a==='bid'&&G.auc){const np=G.auc.price+(+b.dataset.x);if(G.money>=np){G.auc.price=np;G.auc.who='p';say(TR('твоя ставка ')+f(np),'warn');cReact()}}
+if(a==='b'&&t&&!(G.auc&&G.auc.t===t)&&G.money>=bcost(t)&&G.lv>=2&&!G.auc&&G.ws.length&&Math.random()<Math.min(.85,near(t)/45)){startAuc(t,'p')}
+else if(a==='b'&&t&&!(G.auc&&G.auc.t===t)&&G.money>=bcost(t)){G.money-=bcost(t);t.wh={x:t.x,y:t.y,k:2,e:0,q:0,in:0,done:0,p:0,pt:1,slot:0,aisle:0,sc:0,inv:0};G.ws.push(t.wh);say(TR('открыт склад (')+t.x+', '+t.y+')','pos')}
+if(a==='h'&&t&&t.wh){const n=t.wh.k+ +b.dataset.d;if(n>=1&&n<=8)t.wh.k=n}
+if(a==='e'&&t&&t.wh&&G.money>=EQ[t.wh.e]){G.money-=EQ[t.wh.e];t.wh.inv+=EQ[t.wh.e];t.wh.e++}
+ui()}});
+const tick=()=>{if(G.run)step()};let tm=setInterval(tick,7000);
+document.querySelector('.top h1').after(document.getElementById('help'));document.getElementById('help').after(document.getElementById('lang'));document.getElementById('pn').before(document.getElementById('lg').parentElement);document.getElementById('lg').parentElement.before(document.getElementById('au'));
+addEventListener('resize',size);try{let lw=0;new ResizeObserver(()=>{if(cv.clientWidth!==lw){lw=cv.clientWidth;size()}}).observe(cv)}catch(e){}const ld=load();size();if(ld)say(TR('игра загружена, пауза'));else say(TR('старт: €6 000 и ни одного склада. Игра на паузе: осмотрись, построй склад и нажми «Играть».'));ui();requestAnimationFrame(draw);
+(function(){const q=s=>document.querySelector(s);const lb=q('#lang');if(lb){lb.textContent=LANG==='en'?'RU':'EN';lb.title=LANG==='en'?'Русский язык':'English';lb.onclick=()=>{try{localStorage.setItem('warehouse-city-lang',LANG==='en'?'ru':'en')}catch(e){}G.nosave=0;G.log=[];try{save()}catch(e){}location.reload()}}if(LANG!=='en')return;document.documentElement.lang='en';document.title='Warehouse City';const h=q('h1');h.firstChild.nodeValue='Warehouse City';h.querySelector('small').textContent='Feel like a warehouse tycoon';q('.goal').textContent='Pick a tile, build a warehouse, try to process as many orders as you can, and grow.';q('p.sub').textContent='House color shows demand: from green (low) to orange (high). It changes every day.';q('#help summary').textContent='Help';q('.tb[data-t=r]').textContent='Rules';q('.tb[data-t=u]').textContent='Upgrades';q('#t-r').innerHTML=HELP_R;q('#t-u').innerHTML=HELP_U;q('#mo').textContent='Got it';q('#rs').textContent='Restart'})();
+</script>
+</body>
+</html>
